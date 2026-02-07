@@ -1,0 +1,77 @@
+<div class="product-card">
+  <div class="product-image-container">
+    <img [src]="product.image" [alt]="product.name" class="product-image" />
+    <div class="discount-badge" *ngIf="product.discount > 0">
+      <span class="discount-text">{{ product.discount }}% OFF</span>
+    </div>
+    <button class="wishlist-btn" (click)="toggleWishlist()">
+      <span>{{ isWishlisted ? "❤️" : "🤍" }}</span>
+    </button>
+    <button class="quick-view-btn" (click)="quickView()">Quick View</button>
+  </div>
+
+  <div class="product-info">
+    <h3 class="product-name" [title]="product.name">{{ product.name }}</h3>
+
+    <div class="rating-section">
+      <span class="stars">
+        <span
+          *ngFor="let i of [1, 2, 3, 4, 5]"
+          [class.filled]="i <= Math.floor(product.rating)"
+          >★</span
+        >
+      </span>
+      <span class="rating-value">{{ product.rating }}</span>
+      <span class="review-count">({{ product.reviews }})</span>
+    </div>
+
+    <div class="price-section">
+      <span class="current-price">₹{{ product.price }}</span>
+      <span class="original-price" *ngIf="product.originalPrice > product.price"
+        >₹{{ product.originalPrice }}</span
+      >
+    </div>
+
+    <p class="seller-info">
+      by <span class="seller-name">{{ product.seller }}</span>
+    </p>
+
+    <div
+      class="features"
+      *ngIf="product.features && product.features.length > 0"
+    >
+      <span
+        class="feature-badge"
+        *ngFor="let feature of product.features.slice(0, 2)"
+      >
+        {{ feature }}
+      </span>
+    </div>
+
+    <div class="stock-info">
+      <span
+        [class.in-stock]="product.stock > 0"
+        [class.out-stock]="product.stock === 0"
+      >
+        {{ product.stock > 0 ? "In Stock" : "Out of Stock" }}
+      </span>
+    </div>
+
+    <div class="action-buttons">
+      <button
+        class="add-to-cart-btn"
+        (click)="addToCart()"
+        [disabled]="product.stock === 0"
+      >
+        🛒 Add to Cart
+      </button>
+      <button
+        class="buy-now-btn"
+        (click)="buyNow()"
+        [disabled]="product.stock === 0"
+      >
+        Buy Now
+      </button>
+    </div>
+  </div>
+</div>

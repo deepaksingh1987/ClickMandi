@@ -1,0 +1,122 @@
+<div class="header-container">
+  <header class="header">
+    <div class="header-top">
+      <div class="logo-section">
+        <h1 class="logo">ShopHub 🛍️</h1>
+      </div>
+
+      <div class="search-section">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by product name, brand, rating, or price..."
+          (change)="onSearch()"
+          (input)="onSearchInput($event)"
+          #searchInput
+        />
+        <button class="search-btn" (click)="onSearch()">🔍</button>
+
+        <!-- Search Suggestions -->
+        <div
+          class="search-suggestions"
+          *ngIf="showSuggestions && searchSuggestions.length > 0"
+        >
+          <div
+            class="suggestion-item"
+            *ngFor="let product of searchSuggestions"
+            (click)="selectSuggestion(product)"
+          >
+            <img
+              [src]="product.image"
+              [alt]="product.name"
+              class="suggestion-image"
+            />
+            <div class="suggestion-info">
+              <div class="suggestion-name">{{ product.name }}</div>
+              <div class="suggestion-meta">
+                <span class="price">₹{{ product.price }}</span>
+                <span class="rating">⭐ {{ product.rating }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          class="action-btn"
+          [routerLink]="['/shop']"
+          routerLinkActive="active"
+        >
+          <span class="icon">🏪</span>
+          <span>Shop</span>
+        </button>
+        <button
+          class="action-btn"
+          [routerLink]="['/cart']"
+          routerLinkActive="active"
+        >
+          <span class="icon">🛒</span>
+          <span>Cart</span>
+          <span class="badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+        </button>
+        <div class="profile-container">
+          <button class="action-btn" (click)="toggleProfile()">
+            <span class="icon">👤</span>
+            <span>Account</span>
+            <span class="dropdown-arrow" [class.open]="showProfileMenu">▼</span>
+          </button>
+
+          <!-- Profile Dropdown Menu -->
+          <div class="profile-dropdown" *ngIf="showProfileMenu" [@slideDown]>
+            <ng-container *ngIf="isAuthenticated$ | async; else notLoggedIn">
+              <!-- User Logged In -->
+              <div class="profile-info">
+                <p class="user-name">{{ (currentUser$ | async)?.username }}</p>
+                <p class="user-email">{{ (currentUser$ | async)?.email }}</p>
+              </div>
+              <hr class="menu-divider" />
+              <button
+                class="menu-item"
+                [routerLink]="['/dashboard']"
+                (click)="closeProfileMenu()"
+              >
+                📊 Dashboard
+              </button>
+              <button class="menu-item" (click)="logout()">🚪 Logout</button>
+            </ng-container>
+
+            <ng-template #notLoggedIn>
+              <!-- User Not Logged In -->
+              <button
+                class="menu-item login-btn"
+                [routerLink]="['/login']"
+                (click)="closeProfileMenu()"
+              >
+                🔑 Login
+              </button>
+              <button
+                class="menu-item signup-btn"
+                [routerLink]="['/signup']"
+                (click)="closeProfileMenu()"
+              >
+                ✍️ Sign Up
+              </button>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="categories-nav">
+      <button
+        *ngFor="let category of categories$ | async"
+        class="category-btn"
+        (click)="selectCategory(category.name)"
+      >
+        <span class="cat-icon">{{ category.icon }}</span>
+        <span class="cat-name">{{ category.name }}</span>
+      </button>
+    </nav>
+  </header>
+</div>

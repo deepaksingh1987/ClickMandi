@@ -1,0 +1,200 @@
+<div class="shop-container">
+  <!-- Promo Banner -->
+  <div class="promo-banner">
+    <div class="banner-content">
+      <h1>Welcome to ShopHub</h1>
+      <p>Find the best deals on electronics and accessories</p>
+      <span class="offer-badge">🎉 Special Deals Up to 50% OFF!</span>
+    </div>
+  </div>
+
+  <!-- Categories Showcase -->
+  <section class="categories-showcase" *ngIf="!selectedCategory">
+    <h2>Shop by Category</h2>
+    <div class="categories-grid">
+      <div
+        *ngFor="let category of categories$ | async"
+        class="category-card"
+        (click)="filterByCategory(category.name)"
+      >
+        <img [src]="category.image" [alt]="category.name" />
+        <span class="category-name">{{ category.name }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="shop-content">
+    <!-- Sidebar Filters -->
+    <aside class="filters-sidebar" [class.mobile-open]="showFilters">
+      <div class="filter-header">
+        <h3>Filters</h3>
+        <button
+          class="close-filters"
+          (click)="toggleFilters()"
+          *ngIf="showFilters"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="filter-group">
+        <h4>Category</h4>
+        <div class="filter-options">
+          <label>
+            <input
+              type="radio"
+              name="category"
+              value=""
+              (change)="selectedCategory = ''"
+            />
+            All Categories
+          </label>
+          <label *ngFor="let category of categories$ | async">
+            <input
+              type="radio"
+              name="category"
+              [value]="category.name"
+              (change)="selectedCategory = category.name"
+            />
+            {{ category.name }}
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <div class="price-range">
+          <input
+            type="range"
+            min="0"
+            max="10000"
+            [(ngModel)]="minPrice"
+            (change)="onPriceChange()"
+            placeholder="Min"
+          />
+          <input
+            type="range"
+            min="0"
+            max="10000"
+            [(ngModel)]="maxPrice"
+            (change)="onPriceChange()"
+            placeholder="Max"
+          />
+          <div class="price-display">₹{{ minPrice }} - ₹{{ maxPrice }}</div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h4>Rating</h4>
+        <div class="filter-options">
+          <label *ngFor="let rating of [5, 4, 3, 2, 1]">
+            <input type="checkbox" (change)="toggleRating(rating)" />
+            <span
+              class="stars"
+              *ngFor="let i of [1, 2, 3, 4, 5]"
+              [class.filled]="i <= rating"
+              >★</span
+            >
+            <span class="rating-label" *ngIf="rating === 5">& Up</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h4>Discount</h4>
+        <div class="filter-options">
+          <label *ngFor="let discount of [50, 40, 30, 20]">
+            <input type="checkbox" (change)="toggleDiscount(discount)" />
+            {{ discount }}% & above
+          </label>
+        </div>
+      </div>
+
+      <button class="clear-filters-btn" (click)="clearFilters()">
+        Clear All Filters
+      </button>
+    </aside>
+
+    <!-- Products Section -->
+    <main class="products-section">
+      <div class="section-header">
+        <div>
+          <h2 *ngIf="!selectedCategory">All Products</h2>
+          <h2 *ngIf="selectedCategory">{{ selectedCategory }}</h2>
+          <p class="product-count">
+            Showing {{ filteredProducts.length }} products
+          </p>
+        </div>
+
+        <div class="sort-container">
+          <label>Sort by:</label>
+          <select [(ngModel)]="sortBy" (change)="applySorting()">
+            <option value="relevance">Relevance</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="products-grid">
+        <app-product-card
+          *ngFor="let product of filteredProducts"
+          [product]="product"
+          (quickViewEvent)="openProductDetail($event)"
+          (buyNowEvent)="goToCheckout($event)"
+        ></app-product-card>
+      </div>
+
+      <div class="empty-state" *ngIf="filteredProducts.length === 0">
+        <div class="empty-icon">📭</div>
+        <h3>No Products Found</h3>
+        <p>Try adjusting your filters or search criteria</p>
+        <button (click)="clearFilters()" class="reset-btn">
+          Reset Filters
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toggle Filters Button (Mobile) -->
+  <button
+    class="toggle-filters-btn"
+    (click)="toggleFilters()"
+    *ngIf="!showFilters"
+  >
+    🔍 Filters
+  </button>
+</div>
+
+<!-- Product Detail Modal -->
+<div
+  class="modal-overlay"
+  *ngIf="selectedProduct"
+  (click)="closeProductDetail()"
+>
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeProductDetail()">✕</button>
+    <div class="modal-body">
+      <img [src]="selectedProduct.image" [alt]="selectedProduct.name" />
+      <div class="product-details">
+        <h2>{{ selectedProduct.name }}</h2>
+        <p class="product-desc">{{ selectedProduct.description }}</p>
+        <div class="price">₹{{ selectedProduct.price }}</div>
+        <div class="rating-mini">
+          <span
+            *ngFor="let i of [1, 2, 3, 4, 5]"
+            [class.filled]="i <= Math.floor(selectedProduct.rating)"
+            >★</span
+          >
+          {{ selectedProduct.rating }} ({{ selectedProduct.reviews }} reviews)
+        </div>
+        <button class="add-cart-modal" (click)="addProductToCart()">
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

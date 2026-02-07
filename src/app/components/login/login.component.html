@@ -1,0 +1,108 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Welcome Back</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      <!-- Email or Mobile -->
+      <div class="form-group">
+        <label for="emailOrMobile">Email or Mobile Number</label>
+        <input
+          type="text"
+          id="emailOrMobile"
+          formControlName="emailOrMobile"
+          placeholder="Enter your email or mobile number"
+          class="form-control"
+          [class.is-invalid]="emailOrMobile?.invalid && emailOrMobile?.touched"
+        />
+        <div
+          *ngIf="emailOrMobile?.invalid && emailOrMobile?.touched"
+          class="error-text"
+        >
+          Email or mobile number is required
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          class="form-control"
+          [class.is-invalid]="password?.invalid && password?.touched"
+        />
+        <div *ngIf="password?.invalid && password?.touched" class="error-text">
+          <span *ngIf="password?.errors?.['required']"
+            >Password is required</span
+          >
+          <span *ngIf="password?.errors?.['minlength']"
+            >Password must be at least 6 characters</span
+          >
+        </div>
+      </div>
+
+      <!-- Login Button -->
+      <button
+        type="submit"
+        class="btn btn-primary btn-block"
+        [disabled]="loginForm.invalid || isLoading"
+      >
+        {{ isLoading ? "Signing in..." : "Sign In" }}
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="divider">or</div>
+
+    <!-- Social Login -->
+    <div class="social-login">
+      <button
+        type="button"
+        class="btn btn-social btn-google"
+        (click)="loginWithGoogle()"
+        [disabled]="isLoading"
+      >
+        <span class="social-icon">🔍</span>
+        Google
+      </button>
+      <button
+        type="button"
+        class="btn btn-social btn-facebook"
+        (click)="loginWithFacebook()"
+        [disabled]="isLoading"
+      >
+        <span class="social-icon">f</span>
+        Facebook
+      </button>
+    </div>
+
+    <!-- Signup Link -->
+    <div class="signup-link">
+      <p>
+        Don't have an account?
+        <a href="#" (click)="goToSignup(); $event.preventDefault()">Sign up</a>
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <a href="#">Forgot password?</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="chatbot-widget" [class.open]="isChatOpen">
+  <div class="chatbot-container">
+    <div class="chatbot-header">
+      <h3>ShopHub Assistant</h3>
+      <div class="header-actions">
+        <button
+          class="refresh-btn"
+          (click)="clearChat(); $event.stopPropagation()"
+          title="Clear Chat"
+        >
+          🔄
+        </button>
+        <button
+          class="close-btn"
+          (click)="closeChat(); $event.stopPropagation()"
+          title="Close Chat"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="chatbot-messages" #messagesContainer>
+      <div
+        *ngFor="let message of messages$ | async"
+        class="message"
+        [class.user-message]="message.sender === 'user'"
+        [class.bot-message]="message.sender === 'bot'"
+      >
+        <div class="message-avatar">
+          <span *ngIf="message.sender === 'user'">👤</span>
+          <span *ngIf="message.sender === 'bot'">🤖</span>
+        </div>
+        <div class="message-content">
+          <p *ngIf="!message.isLoading">{{ message.text }}</p>
+          <div *ngIf="message.isLoading" class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chatbot-input-area">
+      <div class="quick-suggestions" *ngIf="showSuggestions">
+        <button
+          *ngFor="let suggestion of suggestions"
+          class="suggestion-btn"
+          (click)="sendMessage(suggestion)"
+        >
+          {{ suggestion }}
+        </button>
+      </div>
+
+      <div class="input-wrapper">
+        <input
+          type="text"
+          #messageInput
+          placeholder="Type your message..."
+          (keyup.enter)="onSendMessage()"
+          [(ngModel)]="userMessage"
+          class="message-input"
+        />
+        <button
+          (click)="onSendMessage()"
+          class="send-btn"
+          [disabled]="!userMessage.trim()"
+        >
+          📤
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button
+    class="chatbot-toggle"
+    *ngIf="!isChatOpen"
+    (click)="toggleChat()"
+    title="Open Chat"
+  >
+    💬
+    <span class="unread-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+  </button>
+</div>

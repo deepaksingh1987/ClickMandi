@@ -1,0 +1,207 @@
+<div class="admin-dashboard">
+  <!-- Header -->
+  <div class="admin-header">
+    <div class="header-left">
+      <h1>📊 Admin Dashboard</h1>
+      <p>Welcome, {{ currentAdminName }}!</p>
+    </div>
+    <div class="header-right">
+      <button (click)="refreshStats()" class="btn-refresh" title="Refresh">
+        🔄 Refresh
+      </button>
+      <button (click)="logout()" class="btn-logout">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content" *ngIf="!isLoading && stats">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <p class="stat-label">Total Orders</p>
+          <p class="stat-value">{{ stats.totalOrders }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <p class="stat-label">Total Revenue</p>
+          <p class="stat-value">₹{{ stats.totalRevenue | number: "1.0-0" }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <p class="stat-label">Total Customers</p>
+          <p class="stat-value">{{ stats.totalCustomers }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🛍️</div>
+        <div class="stat-info">
+          <p class="stat-label">Total Products</p>
+          <p class="stat-value">{{ stats.totalProducts }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="quick-stat pending">
+        <span class="badge-icon">⏳</span>
+        <span class="badge-label">Pending Orders</span>
+        <span class="badge-value">{{ stats.ordersPending }}</span>
+      </div>
+      <div class="quick-stat shipped">
+        <span class="badge-icon">🚚</span>
+        <span class="badge-label">Shipped Orders</span>
+        <span class="badge-value">{{ stats.ordersShipped }}</span>
+      </div>
+    </div>
+
+    <!-- Charts and Tables Row -->
+    <div class="content-row">
+      <!-- Order Status Breakdown -->
+      <div class="card">
+        <h3>📋 Order Status Breakdown</h3>
+        <div class="status-breakdown">
+          <div class="status-item">
+            <div class="status-label">Pending</div>
+            <div class="status-bar">
+              <div
+                class="status-fill pending"
+                [style.width.%]="
+                  (stats.orderStatus.pending / stats.totalOrders) * 100
+                "
+              ></div>
+            </div>
+            <div class="status-count">{{ stats.orderStatus.pending }}</div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-label">Processing</div>
+            <div class="status-bar">
+              <div
+                class="status-fill processing"
+                [style.width.%]="
+                  (stats.orderStatus.processing / stats.totalOrders) * 100
+                "
+              ></div>
+            </div>
+            <div class="status-count">{{ stats.orderStatus.processing }}</div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-label">Shipped</div>
+            <div class="status-bar">
+              <div
+                class="status-fill shipped"
+                [style.width.%]="
+                  (stats.orderStatus.shipped / stats.totalOrders) * 100
+                "
+              ></div>
+            </div>
+            <div class="status-count">{{ stats.orderStatus.shipped }}</div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-label">Delivered</div>
+            <div class="status-bar">
+              <div
+                class="status-fill delivered"
+                [style.width.%]="
+                  (stats.orderStatus.delivered / stats.totalOrders) * 100
+                "
+              ></div>
+            </div>
+            <div class="status-count">{{ stats.orderStatus.delivered }}</div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-label">Cancelled</div>
+            <div class="status-bar">
+              <div
+                class="status-fill cancelled"
+                [style.width.%]="
+                  (stats.orderStatus.cancelled / stats.totalOrders) * 100
+                "
+              ></div>
+            </div>
+            <div class="status-count">{{ stats.orderStatus.cancelled }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      <div class="card">
+        <h3>🏆 Top Products</h3>
+        <div class="top-products">
+          <div class="product-item" *ngFor="let product of stats.topProducts">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-sales">
+              <div class="sales-bar">
+                <div
+                  class="sales-fill"
+                  [style.width.%]="(product.sales / 100) * 100"
+                ></div>
+              </div>
+              <span class="sales-count">{{ product.sales }} sales</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Chart -->
+    <div class="card full-width">
+      <h3>📈 Monthly Revenue</h3>
+      <div class="revenue-chart">
+        <div class="chart-bars">
+          <div
+            class="chart-bar"
+            *ngFor="let month of stats.revenueByMonth"
+            [title]="'₹' + month.revenue"
+          >
+            <div
+              class="bar-fill"
+              [style.height.%]="(month.revenue / 150000) * 100"
+            ></div>
+            <span class="bar-label">{{ month.month }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Management Buttons -->
+    <div class="management-section">
+      <h3>📌 Management</h3>
+      <div class="management-buttons">
+        <button (click)="navigateTo('products')" class="btn-manage products">
+          <span class="icon">📦</span>
+          <span>Manage Products</span>
+        </button>
+
+        <button (click)="navigateTo('orders')" class="btn-manage orders">
+          <span class="icon">🛒</span>
+          <span>Manage Orders</span>
+        </button>
+
+        <button (click)="navigateTo('customers')" class="btn-manage customers">
+          <span class="icon">👥</span>
+          <span>Manage Customers</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

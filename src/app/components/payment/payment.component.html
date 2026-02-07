@@ -1,0 +1,257 @@
+<div class="payment-page">
+  <div class="payment-header">
+    <h1>💳 Payment Gateway</h1>
+    <p>Secure Payment Processing</p>
+  </div>
+
+  <div class="payment-content">
+    <!-- Order Summary -->
+    <div class="order-summary-card">
+      <h3>Order Details</h3>
+      <div class="summary-item">
+        <span>Order ID:</span>
+        <strong>{{ orderId }}</strong>
+      </div>
+      <div class="summary-item">
+        <span>Amount:</span>
+        <strong class="amount">₹{{ amount }}</strong>
+      </div>
+    </div>
+
+    <!-- Payment Success State -->
+    <div
+      class="payment-status success-state"
+      *ngIf="paymentStatus === 'success'"
+    >
+      <div class="status-icon">✅</div>
+      <h2>Payment Successful!</h2>
+      <p>Your payment has been processed.</p>
+      <div class="transaction-details">
+        <div class="detail-item">
+          <span>Transaction ID:</span>
+          <strong>{{ transactionId }}</strong>
+        </div>
+        <div class="detail-item">
+          <span>Amount Charged:</span>
+          <strong>₹{{ amount }}</strong>
+        </div>
+        <div class="detail-item">
+          <span>Time:</span>
+          <strong>{{ currentDate | date: "medium" }}</strong>
+        </div>
+      </div>
+      <p class="redirect-message">Redirecting to order confirmation...</p>
+    </div>
+
+    <!-- Payment Failed State -->
+    <div class="payment-status failed-state" *ngIf="paymentStatus === 'failed'">
+      <div class="status-icon">❌</div>
+      <h2>Payment Failed</h2>
+      <p class="error-message">{{ errorMessage }}</p>
+      <div class="retry-actions">
+        <button (click)="retryPayment()" class="btn-retry">
+          Retry Payment
+        </button>
+        <button (click)="goBack()" class="btn-back">Go Back</button>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <div
+      class="payment-form"
+      *ngIf="paymentStatus !== 'success' && paymentStatus !== 'failed'"
+    >
+      <!-- Payment Method Selection -->
+      <div class="payment-methods-section">
+        <h3>Select Payment Method</h3>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input
+              type="radio"
+              value="credit"
+              [(ngModel)]="paymentMethod"
+              name="method"
+            />
+            <span class="option-content">
+              <span class="icon">💳</span>
+              <span class="text">
+                <span class="label">Credit Card</span>
+                <span class="desc">Visa, Mastercard, Amex</span>
+              </span>
+            </span>
+          </label>
+
+          <label class="payment-option">
+            <input
+              type="radio"
+              value="debit"
+              [(ngModel)]="paymentMethod"
+              name="method"
+            />
+            <span class="option-content">
+              <span class="icon">🏦</span>
+              <span class="text">
+                <span class="label">Debit Card</span>
+                <span class="desc">All banks supported</span>
+              </span>
+            </span>
+          </label>
+
+          <label class="payment-option">
+            <input
+              type="radio"
+              value="upi"
+              [(ngModel)]="paymentMethod"
+              name="method"
+            />
+            <span class="option-content">
+              <span class="icon">📱</span>
+              <span class="text">
+                <span class="label">UPI</span>
+                <span class="desc">Google Pay, PhonePe, PayTM</span>
+              </span>
+            </span>
+          </label>
+
+          <label class="payment-option">
+            <input
+              type="radio"
+              value="cod"
+              [(ngModel)]="paymentMethod"
+              name="method"
+            />
+            <span class="option-content">
+              <span class="icon">💵</span>
+              <span class="text">
+                <span class="label">Cash on Delivery</span>
+                <span class="desc">Pay when you receive</span>
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Card Payment Form -->
+      <div
+        class="card-payment"
+        *ngIf="paymentMethod === 'credit' || paymentMethod === 'debit'"
+      >
+        <h3>
+          {{ paymentMethod === "credit" ? "Credit Card" : "Debit Card" }}
+          Details
+        </h3>
+
+        <div class="form-group">
+          <label>Card Number</label>
+          <input
+            type="text"
+            placeholder="1234 5678 9012 3456"
+            [(ngModel)]="cardDetails.cardNumber"
+            (change)="formatCardNumber()"
+            maxlength="19"
+            required
+          />
+          <span class="helper-text">16 digits</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input
+              type="text"
+              placeholder="MM/YY"
+              [(ngModel)]="cardDetails.expiryDate"
+              maxlength="5"
+              required
+            />
+            <span class="helper-text">e.g., 12/28</span>
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input
+              type="text"
+              placeholder="***"
+              [(ngModel)]="cardDetails.cvv"
+              maxlength="4"
+              required
+            />
+            <span class="helper-text">3-4 digits</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Cardholder Name</label>
+          <input
+            type="text"
+            placeholder="John Doe"
+            [(ngModel)]="cardDetails.cardholderName"
+            required
+          />
+        </div>
+
+        <div class="security-info">
+          <span>🔒</span> Your card information is encrypted and secure
+        </div>
+      </div>
+
+      <!-- UPI Payment Form -->
+      <div class="upi-payment" *ngIf="paymentMethod === 'upi'">
+        <h3>UPI Payment</h3>
+
+        <div class="form-group">
+          <label>UPI ID</label>
+          <input
+            type="text"
+            placeholder="yourname@bankname"
+            [(ngModel)]="upiDetails.upiId"
+            required
+          />
+          <span class="helper-text">e.g., john.doe&#64;okhdfcbank</span>
+        </div>
+
+        <div class="upi-info">
+          <p>📱 You will be redirected to your UPI app to complete payment</p>
+        </div>
+      </div>
+
+      <!-- COD Info -->
+      <div class="cod-info" *ngIf="paymentMethod === 'cod'">
+        <div class="info-box">
+          <h3>💵 Cash on Delivery</h3>
+          <p>Pay when your order arrives at your doorstep</p>
+          <p class="details">
+            Amount: <strong>₹{{ amount }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-alert" *ngIf="errorMessage">
+        <span class="error-icon">⚠️</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Payment Actions -->
+      <div class="payment-actions">
+        <button (click)="goBack()" class="btn-back" [disabled]="isProcessing">
+          ← Back
+        </button>
+        <button
+          (click)="processPayment()"
+          class="btn-pay"
+          [disabled]="isProcessing || !paymentMethod"
+        >
+          {{ isProcessing ? "⏳ Processing Payment..." : "✓ Pay ₹" + amount }}
+        </button>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer">
+        <p>
+          By proceeding with payment, you agree to our Terms & Conditions and
+          Privacy Policy
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
